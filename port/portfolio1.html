@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Majida Saleem | Front-end Developer</title>
+    <meta name="description" content="Majida Saleem — Front-end Developer portfolio. Skills, projects, and contact." />
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Page theme + animations (kept small, Tailwind-friendly) -->
+    <style>
+        /* Smooth scrolling for anchor navigation */
+        html { scroll-behavior: smooth; }
+
+        /* Subtle selection style */
+        ::selection { background: rgba(99, 102, 241, .25); }
+
+        /* Desktop-only custom cursor (keeps mobile untouched) */
+        @media (pointer: fine) {
+            body { cursor: none; }
+            a, button, input, textarea { cursor: none; }
+        }
+        .fx-cursor {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            /* Fast, sensitive pink cursor */
+            background: radial-gradient(circle at 30% 30%, rgba(251,113,133,.98), rgba(244,63,94,.60), rgba(255,255,255,.06));
+            box-shadow:
+                0 0 26px rgba(244,63,94,.60),
+                0 0 68px rgba(251,113,133,.18);
+            opacity: 0;
+            transition: opacity 180ms ease, width 180ms ease, height 180ms ease, filter 180ms ease;
+            filter: saturate(1.2);
+            mix-blend-mode: screen;
+        }
+        .fx-cursor.fx-on { opacity: .95; }
+        .fx-cursor.fx-active { width: 34px; height: 34px; filter: saturate(1.35) brightness(1.05); }
+        .fx-cursor-ring {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 180ms ease;
+            background: radial-gradient(circle, rgba(244,63,94,.18), rgba(244,63,94,0) 70%);
+            mix-blend-mode: screen;
+        }
+        .fx-cursor-ring.fx-on { opacity: .85; }
+
+        /* Pinkish-grey-red theme tokens */
+        .accent-grad {
+            background-image: linear-gradient(90deg, rgba(251,113,133,1), rgba(255,255,255,1), rgba(253,164,175,1));
+        }
+        .glow-rose {
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,.06),
+                0 24px 90px rgba(0,0,0,.55),
+                0 0 80px rgba(244,63,94,.14);
+        }
+
+        /* Animated gradient blobs */
+        @keyframes floatSlow {
+            0%, 100% { transform: translate3d(0,0,0) scale(1); }
+            50% { transform: translate3d(0,-18px,0) scale(1.02); }
+        }
+        @keyframes drift {
+            0%, 100% { transform: translate3d(0,0,0); }
+            50% { transform: translate3d(18px,10px,0); }
+        }
+        .blob-a { animation: floatSlow 10s ease-in-out infinite; }
+        .blob-b { animation: drift 12s ease-in-out infinite; }
+
+        /* Technical background (dots + subtle circuit lines) */
+        .tech-pattern {
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(251,113,133,0.22) 1px, transparent 1px),
+                radial-gradient(circle at 1px 1px, rgba(148,163,184,0.10) 1px, transparent 1px),
+                linear-gradient(to right, rgba(244,63,94,0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(244,63,94,0.08) 1px, transparent 1px);
+            background-size: 18px 18px, 36px 36px, 72px 72px, 72px 72px;
+            background-position: 0 0, 9px 9px, 0 0, 0 0;
+            animation: techDrift 14s ease-in-out infinite;
+        }
+        @keyframes techDrift {
+            0%, 100% { transform: translate3d(0,0,0); opacity: 1; }
+            50% { transform: translate3d(10px, -8px, 0); opacity: .95; }
+        }
+
+        /* Scroll-reveal utility (fade + slide/zoom variants) */
+        .reveal {
+            opacity: 0;
+            transition: opacity 700ms ease, transform 700ms ease;
+            will-change: opacity, transform;
+        }
+        .reveal:not([data-reveal]) { transform: translateY(14px); }
+        .reveal[data-reveal="up"] { transform: translateY(16px); }
+        .reveal[data-reveal="left"] { transform: translateX(-18px); }
+        .reveal[data-reveal="right"] { transform: translateX(18px); }
+        .reveal[data-reveal="zoom"] { transform: translateY(10px) scale(0.975); }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal.is-visible[data-reveal="left"],
+        .reveal.is-visible[data-reveal="right"] { transform: translateX(0); }
+        .reveal.is-visible[data-reveal="zoom"] { transform: translateY(0) scale(1); }
+
+        /* Typing caret */
+        @keyframes caretBlink { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
+        .caret { animation: caretBlink 1s steps(1) infinite; }
+
+        /* Marquee / moving text */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee {
+            overflow: hidden;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+        .marquee__track {
+            display: flex;
+            width: max-content;
+            animation: marquee 18s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .blob-a, .blob-b, .marquee__track, .caret { animation: none !important; }
+            .reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
+        }
+
+        /* Slightly nicer focus outline */
+        :focus-visible { outline: 2px solid rgba(244, 63, 94, .85); outline-offset: 2px; }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <!-- Custom cursor layers (desktop-only via CSS media query) -->
+    <div id="fxCursorRing" class="fx-cursor-ring" aria-hidden="true"></div>
+    <div id="fxCursor" class="fx-cursor" aria-hidden="true"></div>
+
+    <!-- Background (animated blobs + subtle grid) -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <!-- gradient blobs -->
+        <div class="blob-a absolute -left-24 -top-24 h-72 w-72 rounded-full bg-rose-500/20 blur-3xl"></div>
+        <div class="blob-b absolute -right-24 top-24 h-72 w-72 rounded-full bg-red-500/16 blur-3xl"></div>
+        <div class="blob-a absolute left-1/3 top-[55%] h-80 w-80 rounded-full bg-pink-400/14 blur-3xl"></div>
+
+        <!-- technical / geometric overlay -->
+        <div class="tech-pattern absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_74%)]"></div>
+    </div>
+
+    <!-- Header / Navbar (bookmarks / anchor navigation) -->
+    <header class="sticky top-0 z-50 border-b border-white/10 bg-slate-950/60 backdrop-blur">
+        <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+            <!-- Brand -->
+            <a href="#home" class="group inline-flex items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15 transition group-hover:bg-white/15 group-hover:ring-white/20">
+                    <span class="h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_22px_rgba(244,63,94,.55)]"></span>
+                </span>
+                <div class="leading-tight">
+                    <p class="text-sm font-semibold tracking-tight text-white">Majida Saleem</p>
+                    <p class="text-xs text-slate-400">Front-end Developer</p>
+                </div>
+            </a>
+
+            <!-- Desktop links -->
+            <div class="hidden items-center gap-6 md:flex">
+                <!-- Tip: each link points to a section ID below -->
+                <a data-nav-link href="#about" class="navlink group relative text-sm font-medium text-slate-300 transition hover:text-white">
+                    About
+                    <span class="navline absolute -bottom-2 left-0 h-0.5 w-full origin-left scale-x-0 bg-rose-400 transition-transform duration-200 group-hover:scale-x-100"></span>
+                </a>
+                <a data-nav-link href="#skills" class="navlink group relative text-sm font-medium text-slate-300 transition hover:text-white">
+                    Skills
+                    <span class="navline absolute -bottom-2 left-0 h-0.5 w-full origin-left scale-x-0 bg-rose-400 transition-transform duration-200 group-hover:scale-x-100"></span>
+                </a>
+                <a data-nav-link href="#projects" class="navlink group relative text-sm font-medium text-slate-300 transition hover:text-white">
+                    Projects
+                    <span class="navline absolute -bottom-2 left-0 h-0.5 w-full origin-left scale-x-0 bg-rose-400 transition-transform duration-200 group-hover:scale-x-100"></span>
+                </a>
+                <a data-nav-link href="#contact" class="navlink group relative text-sm font-medium text-slate-300 transition hover:text-white">
+                    Contact
+                    <span class="navline absolute -bottom-2 left-0 h-0.5 w-full origin-left scale-x-0 bg-rose-400 transition-transform duration-200 group-hover:scale-x-100"></span>
+                </a>
+            </div>
+
+            <!-- CTA -->
+            <div class="flex items-center gap-3">
+                <a
+                    href="#contact"
+                    class="inline-flex items-center justify-center rounded-2xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_46px_rgba(244,63,94,.22)] transition hover:-translate-y-0.5 hover:bg-rose-400 active:translate-y-0"
+                >
+                    Hire me
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main -->
+    <main class="mx-auto max-w-6xl px-5">
+        <!-- HERO -->
+        <section id="home" class="py-14 sm:py-16">
+            <div class="grid items-center gap-10 md:grid-cols-2">
+                <!-- Hero copy -->
+                <div class="reveal" data-reveal="up">
+                    <!-- Badge -->
+                    <div class="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        Available for freelance & internships
+                    </div>
+
+                    <h1 class="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                        Hi, I’m
+                        <span class="accent-grad bg-clip-text text-transparent">
+                            <span id="typingName" class="align-baseline"></span><span class="caret">▍</span>
+                        </span>
+                        .
+                    </h1>
+                    <p class="mt-4 text-lg leading-relaxed text-slate-300">
+                        A <span class="font-semibold text-white">Front-end Developer</span> crafting modern, responsive interfaces
+                        with clean UI, smooth interactions, and detail-first design.
+                    </p>
+
+                    <!-- Moving text (marquee) -->
+                    <div class="marquee mt-5 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                        <div class="marquee__track gap-10 whitespace-nowrap text-sm font-semibold text-slate-200">
+                            <span>Front-End Developer</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Tailwind CSS</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Kali Linux</span>
+                            <span class="text-rose-300">•</span>
+                            <span>C++</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Python</span>
+                            <span class="text-rose-300">•</span>
+                            <span>JavaScript</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Front-End Developer</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Tailwind CSS</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Kali Linux</span>
+                            <span class="text-rose-300">•</span>
+                            <span>C++</span>
+                            <span class="text-rose-300">•</span>
+                            <span>Python</span>
+                            <span class="text-rose-300">•</span>
+                            <span>JavaScript</span>
+                            <span class="text-rose-300">•</span>
+                        </div>
+                    </div>
+
+                    <!-- Hero actions -->
+                    <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <a
+                            href="#projects"
+                            class="inline-flex items-center justify-center rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100 active:translate-y-0"
+                        >
+                            View projects
+                        </a>
+                        <a
+                            href="#contact"
+                            class="inline-flex items-center justify-center rounded-2xl bg-white/5 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-rose-300/30"
+                        >
+                            Contact me
+                        </a>
+                    </div>
+
+                    <!-- Quick stats -->
+                    <div class="mt-8 grid grid-cols-3 gap-3">
+                        <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Focus</p>
+                            <p class="mt-1 text-sm font-semibold text-white">UI + UX</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Strength</p>
+                            <p class="mt-1 text-sm font-semibold text-white">Tailwind</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Style</p>
+                            <p class="mt-1 text-sm font-semibold text-white">Polished</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero visual card -->
+                <div class="reveal" data-reveal="zoom">
+                    <div class="relative overflow-hidden rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 shadow-[0_0_0_1px_rgba(255,255,255,.05),0_28px_90px_rgba(0,0,0,.55)]">
+                        <!-- decorative gradient -->
+                        <div aria-hidden="true" class="absolute -right-28 -top-28 h-56 w-56 rounded-full bg-rose-500/18 blur-3xl"></div>
+                        <div aria-hidden="true" class="absolute -left-28 -bottom-28 h-56 w-56 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+
+                        <!-- “profile” panel -->
+                        <div class="relative rounded-2xl bg-slate-950/40 p-5 ring-1 ring-white/10">
+                            <p class="text-xs font-semibold text-slate-400">Role</p>
+                            <p class="mt-1 text-lg font-semibold text-white">Front-end Developer</p>
+                            <p class="mt-2 text-sm text-slate-300">
+                                HTML • CSS • Tailwind • JavaScript
+                            </p>
+                            <div class="mt-5 grid grid-cols-2 gap-3">
+                                <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 transition hover:bg-white/10">
+                                    <p class="text-xs text-slate-400">Core</p>
+                                    <p class="mt-1 text-sm font-semibold text-white">Responsive UI</p>
+                                </div>
+                                <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 transition hover:bg-white/10">
+                                    <p class="text-xs text-slate-400">Extras</p>
+                                    <p class="mt-1 text-sm font-semibold text-white">Animations</p>
+                                </div>
+                                <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 transition hover:bg-white/10">
+                                    <p class="text-xs text-slate-400">Tools</p>
+                                    <p class="mt-1 text-sm font-semibold text-white">Kali Linux</p>
+                                </div>
+                                <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 transition hover:bg-white/10">
+                                    <p class="text-xs text-slate-400">Basics</p>
+                                    <p class="mt-1 text-sm font-semibold text-white">C++ / Python</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- bottom hint -->
+                        <div class="relative mt-5 flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                            <p class="text-sm text-slate-300">Scroll to explore</p>
+                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+                                <span class="block h-2 w-2 rotate-45 border-b-2 border-r-2 border-white/80"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="py-12 sm:py-14">
+            <div class="reveal rounded-3xl bg-white/5 p-7 ring-1 ring-white/10" data-reveal="up">
+                <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+                    <div class="max-w-2xl">
+                        <h2 class="text-2xl font-bold tracking-tight text-white">About</h2>
+                        <p class="mt-3 text-slate-300 leading-relaxed">
+                            I’m Majida Saleem, a front-end developer focused on building elegant, accessible web experiences.
+                            I enjoy turning ideas into responsive interfaces with smooth interactions and a premium visual finish.
+                        </p>
+                    </div>
+                    <div class="grid w-full max-w-md grid-cols-2 gap-3">
+                        <!-- quick chips -->
+                        <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Strength</p>
+                            <p class="mt-1 text-sm font-semibold text-white">UI Engineering</p>
+                        </div>
+                        <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Approach</p>
+                            <p class="mt-1 text-sm font-semibold text-white">Mobile-first</p>
+                        </div>
+                        <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Style</p>
+                            <p class="mt-1 text-sm font-semibold text-white">Modern & clean</p>
+                        </div>
+                        <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                            <p class="text-xs text-slate-400">Goal</p>
+                            <p class="mt-1 text-sm font-semibold text-white">High-end UX</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section id="skills" class="py-12 sm:py-14">
+            <div class="reveal" data-reveal="up">
+                <div class="flex items-end justify-between gap-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Skills</h2>
+                        <p class="mt-2 text-sm text-slate-300">A blend of front-end strengths and supportive fundamentals.</p>
+                    </div>
+                <a href="#contact" class="hidden text-sm font-semibold text-rose-300 transition hover:text-rose-200 md:inline">
+                        Let’s work together →
+                    </a>
+                </div>
+
+                <!-- Skills grid -->
+                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <!-- Skill card template: hover lift + glow -->
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Front-end</p>
+                        <p class="mt-2 text-lg font-semibold text-white">HTML</p>
+                        <p class="mt-2 text-sm text-slate-300">Semantic structure, accessibility-first layout.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[90%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Front-end</p>
+                        <p class="mt-2 text-lg font-semibold text-white">CSS</p>
+                        <p class="mt-2 text-sm text-slate-300">Responsive styling, layouts, and UI polish.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[88%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Front-end</p>
+                        <p class="mt-2 text-lg font-semibold text-white">Tailwind</p>
+                        <p class="mt-2 text-sm text-slate-300">Utility-first systems, fast iteration, consistent design.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Front-end</p>
+                        <p class="mt-2 text-lg font-semibold text-white">JavaScript</p>
+                        <p class="mt-2 text-sm text-slate-300">DOM, interactions, and performance-minded UI logic.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[80%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Tools</p>
+                        <p class="mt-2 text-lg font-semibold text-white">Kali Linux</p>
+                        <p class="mt-2 text-sm text-slate-300">Comfortable working in Linux environments.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[65%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="group rounded-3xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <p class="text-xs font-semibold text-slate-400">Basics</p>
+                        <p class="mt-2 text-lg font-semibold text-white">C++ / Python</p>
+                        <p class="mt-2 text-sm text-slate-300">Foundational programming concepts and problem-solving.</p>
+                        <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div class="h-full w-[55%] rounded-full bg-gradient-to-r from-rose-400 to-red-300"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="projects" class="py-12 sm:py-14">
+            <div class="reveal" data-reveal="up">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Projects</h2>
+                        <p class="mt-2 text-sm text-slate-300">Three placeholders you can replace with real work anytime.</p>
+                    </div>
+                    <a href="#contact" class="text-sm font-semibold text-rose-300 transition hover:text-rose-200">
+                        Request a demo →
+                    </a>
+                </div>
+
+                <!-- Project cards -->
+                <div class="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-3">
+                    <!-- Project 1 -->
+                    <article class="group relative overflow-hidden rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <!-- Glow -->
+                        <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-rose-500/16 blur-3xl opacity-0 transition group-hover:opacity-100"></div>
+
+                        <p class="text-xs font-semibold text-slate-400">Placeholder Project</p>
+                        <h3 class="mt-2 text-lg font-semibold text-white">Landing Page Redesign</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            High-conversion hero, modern sections, and polished micro-interactions.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">Tailwind</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">Responsive</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">UI</span>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between">
+                            <a href="#" class="text-sm font-semibold text-rose-300 transition hover:text-rose-200">Preview</a>
+                            <a href="#" class="text-sm font-semibold text-slate-300 transition hover:text-white">Code</a>
+                        </div>
+                    </article>
+
+                    <!-- Project 2 -->
+                    <article class="group relative overflow-hidden rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <div aria-hidden="true" class="pointer-events-none absolute -left-24 -bottom-24 h-56 w-56 rounded-full bg-fuchsia-500/20 blur-3xl opacity-0 transition group-hover:opacity-100"></div>
+
+                        <p class="text-xs font-semibold text-slate-400">Placeholder Project</p>
+                        <h3 class="mt-2 text-lg font-semibold text-white">Portfolio UI Kit</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Reusable components: buttons, cards, navbars, and section templates.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">HTML</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">CSS</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">Design</span>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between">
+                            <a href="#" class="text-sm font-semibold text-rose-300 transition hover:text-rose-200">Preview</a>
+                            <a href="#" class="text-sm font-semibold text-slate-300 transition hover:text-white">Code</a>
+                        </div>
+                    </article>
+
+                    <!-- Project 3 -->
+                    <article class="group relative overflow-hidden rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10">
+                        <div aria-hidden="true" class="pointer-events-none absolute -right-24 -bottom-24 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl opacity-0 transition group-hover:opacity-100"></div>
+
+                        <p class="text-xs font-semibold text-slate-400">Placeholder Project</p>
+                        <h3 class="mt-2 text-lg font-semibold text-white">Interactive Components</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Smooth scrolling, reveal-on-scroll, and delightful hover effects.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">JavaScript</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">Animations</span>
+                            <span class="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-white/10">UX</span>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between">
+                            <a href="#" class="text-sm font-semibold text-rose-300 transition hover:text-rose-200">Preview</a>
+                            <a href="#" class="text-sm font-semibold text-slate-300 transition hover:text-white">Code</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="py-12 sm:py-14">
+            <div class="reveal rounded-3xl bg-white/5 p-7 ring-1 ring-white/10" data-reveal="up">
+                <div class="grid gap-10 lg:grid-cols-2 lg:items-start">
+                    <!-- Contact copy -->
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Contact</h2>
+                        <p class="mt-3 text-slate-300 leading-relaxed">
+                            Want to collaborate, need a clean UI for your product, or just want to say hi?
+                            Send a message and I’ll reply as soon as possible.
+                        </p>
+
+                        <!-- Quick contact chips (placeholders) -->
+                        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                                <p class="text-xs text-slate-400">Email</p>
+                                <a class="mt-1 block text-sm font-semibold text-white transition hover:text-rose-200" href="mailto:rajpootuser@gmail.com">
+                                    rajpootuser@gmail.com
+                                </a>
+                            </div>
+                            <div class="rounded-2xl bg-slate-950/30 p-4 ring-1 ring-white/10">
+                                <p class="text-xs text-slate-400">Location</p>
+                                <p class="mt-1 text-sm font-semibold text-white">Pakistan (Remote)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact form -->
+                    <!-- Note: This is a front-end-only form (no backend). -->
+                    <form class="rounded-3xl bg-slate-950/30 p-6 ring-1 ring-white/10">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="sm:col-span-1">
+                                <label class="text-xs font-semibold text-slate-300" for="name">Name</label>
+                                <input
+                                    id="name"
+                                    name="name"
+                                    type="text"
+                                    placeholder="Your name"
+                                    class="mt-2 w-full rounded-2xl bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 transition focus:bg-white/10 focus:ring-white/20"
+                                    required
+                                />
+                            </div>
+                            <div class="sm:col-span-1">
+                                <label class="text-xs font-semibold text-slate-300" for="email">Email</label>
+                                <input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    placeholder="rajpootuser@gmail.com"
+                                    class="mt-2 w-full rounded-2xl bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 transition focus:bg-white/10 focus:ring-white/20"
+                                    required
+                                />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-semibold text-slate-300" for="subject">Subject</label>
+                                <input
+                                    id="subject"
+                                    name="subject"
+                                    type="text"
+                                    placeholder="Project idea / collaboration"
+                                    class="mt-2 w-full rounded-2xl bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 transition focus:bg-white/10 focus:ring-white/20"
+                                />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-semibold text-slate-300" for="message">Message</label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    rows="5"
+                                    placeholder="Write your message..."
+                                    class="mt-2 w-full resize-none rounded-2xl bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 transition focus:bg-white/10 focus:ring-white/20"
+                                    required
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="text-xs text-slate-400">
+                                By sending, you agree to be contacted back (demo text).
+                            </p>
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center rounded-2xl bg-rose-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_18px_68px_rgba(244,63,94,.20)] transition hover:-translate-y-0.5 hover:bg-rose-400 active:translate-y-0"
+                            >
+                                Send message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 border-t border-white/10">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm font-semibold text-white">Majida Saleem</p>
+                <p class="mt-1 text-sm text-slate-400">Front-end Developer</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-300">
+                <!-- Footer bookmarks -->
+                <a class="transition hover:text-white" href="#home">Home</a>
+                <a class="transition hover:text-white" href="#skills">Skills</a>
+                <a class="transition hover:text-white" href="#projects">Projects</a>
+                <a class="transition hover:text-white" href="#contact">Contact</a>
+            </div>
+            <p class="text-sm text-slate-500">© <span id="year"></span> Majida Saleem. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JS: fade-in on scroll + small enhancements -->
+    <script>
+        // Update footer year
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        // Reveal-on-scroll for elements with .reveal (fade/slide/zoom via data-reveal)
+        const revealEls = document.querySelectorAll(".reveal");
+        const io = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        io.unobserve(entry.target);
+                    }
+                }
+            },
+            { threshold: 0.12 }
+        );
+        revealEls.forEach((el) => io.observe(el));
+
+        // Typing animation (loops "Majida Saleem")
+        const typingEl = document.getElementById("typingName");
+        const typingText = "Majida Saleem";
+        let i = 0;
+        let isDeleting = false;
+        function tick() {
+            if (!typingEl) return;
+            const speed = isDeleting ? 55 : 85;
+            const pauseAtEnd = 900;
+            const pauseAtStart = 280;
+
+            typingEl.textContent = typingText.slice(0, i);
+
+            if (!isDeleting && i < typingText.length) {
+                i++;
+                setTimeout(tick, speed);
+                return;
+            }
+
+            if (!isDeleting && i === typingText.length) {
+                isDeleting = true;
+                setTimeout(tick, pauseAtEnd);
+                return;
+            }
+
+            if (isDeleting && i > 0) {
+                i--;
+                setTimeout(tick, speed);
+                return;
+            }
+
+            isDeleting = false;
+            setTimeout(tick, pauseAtStart);
+        }
+        tick();
+
+        // Smooth scroll with easing for anchor navigation (overrides default jump)
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        function smoothScrollTo(targetY, duration = 850) {
+            const startY = window.scrollY || window.pageYOffset;
+            const diff = targetY - startY;
+            const start = performance.now();
+            function step(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = easeInOutCubic(t);
+                window.scrollTo(0, startY + diff * eased);
+                if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+        document.querySelectorAll("a[href^='#']").forEach((a) => {
+            a.addEventListener("click", (e) => {
+                const href = a.getAttribute("href");
+                if (!href || href.length < 2) return;
+                const id = href.slice(1);
+                const el = document.getElementById(id);
+                if (!el) return;
+                e.preventDefault();
+                const headerOffset = 84; // approx sticky header height
+                const y = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+                smoothScrollTo(Math.max(0, y), 880);
+                history.replaceState(null, "", `#${id}`);
+            });
+        });
+
+        // Active link highlight based on current section
+        const navLinks = Array.from(document.querySelectorAll("[data-nav-link][href^='#']"));
+        const sections = ["home", "about", "skills", "projects", "contact"]
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+
+        function setActive(id) {
+            navLinks.forEach((link) => {
+                const isActive = link.getAttribute("href") === `#${id}`;
+                link.classList.toggle("text-white", isActive);
+                link.classList.toggle("text-slate-300", !isActive);
+                const underline = link.querySelector(".navline");
+                if (underline) underline.classList.toggle("scale-x-100", isActive);
+            });
+        }
+
+        const navObserver = new IntersectionObserver(
+            (entries) => {
+                // Pick the most visible intersecting section
+                const visible = entries
+                    .filter((e) => e.isIntersecting)
+                    .sort((a, b) => (b.intersectionRatio || 0) - (a.intersectionRatio || 0))[0];
+                if (visible?.target?.id) setActive(visible.target.id);
+            },
+            { rootMargin: "-35% 0px -55% 0px", threshold: [0.1, 0.2, 0.35] }
+        );
+        sections.forEach((s) => navObserver.observe(s));
+        setActive((location.hash || "#home").slice(1));
+
+        // Custom glowing cursor follower (desktop only)
+        const fxCursor = document.getElementById("fxCursor");
+        const fxRing = document.getElementById("fxCursorRing");
+        const isFinePointer = window.matchMedia?.("(pointer: fine)")?.matches;
+        if (fxCursor && fxRing && isFinePointer) {
+            let tx = window.innerWidth / 2, ty = window.innerHeight / 2;
+            let cx = tx, cy = ty;
+            let rx = tx, ry = ty;
+            let rafId = null;
+
+            const move = () => {
+                // Smooth follow (cursor is snappier, ring lags more)
+                cx += (tx - cx) * 0.42;
+                cy += (ty - cy) * 0.42;
+                rx += (tx - rx) * 0.22;
+                ry += (ty - ry) * 0.22;
+
+                fxCursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+                fxRing.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+
+                rafId = requestAnimationFrame(move);
+            };
+
+            const onMove = (e) => {
+                tx = e.clientX;
+                ty = e.clientY;
+                fxCursor.classList.add("fx-on");
+                fxRing.classList.add("fx-on");
+                if (!rafId) rafId = requestAnimationFrame(move);
+            };
+
+            window.addEventListener("mousemove", onMove, { passive: true });
+            window.addEventListener("mouseleave", () => {
+                fxCursor.classList.remove("fx-on");
+                fxRing.classList.remove("fx-on");
+            });
+
+            // Grow cursor on interactive hover
+            const interactiveSel = "a, button, input, textarea, label, [role='button']";
+            document.querySelectorAll(interactiveSel).forEach((el) => {
+                el.addEventListener("mouseenter", () => fxCursor.classList.add("fx-active"));
+                el.addEventListener("mouseleave", () => fxCursor.classList.remove("fx-active"));
+            });
+        }
+
+        // Optional: prevent default submit (since this is a static demo form)
+        const form = document.querySelector("form");
+        form?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            alert("Thanks! Your message is ready to be sent (demo).");
+            form.reset();
+        });
+    </script>
+</body>
+</html>
